@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Client {
+  id        Int        @id @default(autoincrement())
+  nom       String
+  email     String     @unique
+  commandes Commande[]
+  avis      Avis[]
+  createdAt DateTime   @default(now())
+}
+
+model Categorie {
+  id       Int       @id @default(autoincrement())
+  nom      String    @unique
+  produits Produit[]
+}
+
+model Produit {
+  id             Int             @id @default(autoincrement())
+  nom            String
+  prix           Float
+  stock          Int             @default(0)
+  categorie      Categorie       @relation(fields: [categorieId], references: [id])
+  categorieId    Int
+  lignesCommande LigneCommande[]
+  avis           Avis[]
+  createdAt      DateTime        @default(now())
+}
+
+model Commande {
+  id        Int             @id @default(autoincrement())
+  statut    String          @default("EN_ATTENTE")
+  client    Client          @relation(fields: [clientId], references: [id])
+  clientId  Int
+  lignes    LigneCommande[]
+  createdAt DateTime        @default(now())
+}
+
+// Junction table for the many-to-many relation between Commande and Produit
+model LigneCommande {
+  id           Int      @id @default(autoincrement())
+  quantite     Int
+  prixUnitaire Float
+  commande     Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  commandeId   Int
+  produit      Produit  @relation(fields: [produitId], references: [id])
+  produitId    Int
+}
+
+model Avis {
+  id          Int      @id @default(autoincrement())
+  note        Int
+  commentaire String?
+  client      Client   @relation(fields: [clientId], references: [id])
+  clientId    Int
+  produit     Produit  @relation(fields: [produitId], references: [id])
+  produitId   Int
+  createdAt   DateTime @default(now())
+}
