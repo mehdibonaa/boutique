@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { prisma } from '../prismaClient.js';
+import { prisma } from '../prisma.js';
 
 const router = Router();
 const produitSchema = z.object({
