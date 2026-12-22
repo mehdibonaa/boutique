@@ -1,23 +1,19 @@
-const express = require('express');
-const app = express();
+import "dotenv/config";
+import express from "express";
+import { notFound } from "./src/middlewares/notFound.js";
+import { errorHandler } from "./src/middlewares/errorHandler.js";
+// import your partner's routers here using `import ... from "./src/routes/..."`
 
-app.use(express.urlencoded({ extended: false }));
+const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
 
-app.get('/', (req, res) => {
-    res.send('Server is running');
-});
+// Mount routers here
 
-app.post('/', (req, res) => {
-    const name = req.body?.name;
+app.use(notFound);
+app.use(errorHandler);
 
-    if (!name) {
-        return res.status(400).send('Name is required');
-    }
-
-    res.send(`Hello ${name}!`);
-});
-
-app.listen(3000, () => {
-    console.log('Server running on port 3000');
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
 });
